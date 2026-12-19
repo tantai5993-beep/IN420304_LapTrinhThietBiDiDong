@@ -24,10 +24,12 @@ export function validateBooking({ name, phone, when, guests }: BookingForm): Boo
   // Allow one minute of slack so "now" still passes
   if (when.getTime() < Date.now() - 60000) errors.when = 'Thời gian phải ở tương lai';
 
-  // Thử thách: số người phải từ 1 đến 6
-  const n = Number(guests);
-  if (!Number.isInteger(n) || n < 1 || n > 6) {
-    errors.guests = 'Số người phải từ 1 đến 6';
+  // Kiểm tra số người từ 1 đến 6
+  if (guests !== undefined && guests !== null) {
+    const n = Number(guests);
+    if (!Number.isInteger(n) || n < 1 || n > 6) {
+      errors.guests = 'Số người phải từ 1 đến 6';
+    }
   }
 
   return errors;

@@ -14,7 +14,9 @@ import {
 import DateTimePicker from '@react-native-community/datetimepicker';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Chip from '../components/Chip';
+import ConfirmModal from '../components/ConfirmModal';
 import { useBookings } from '../context/BookingsContext';
+import { useToast } from '../context/ToastContext';
 import { validateBooking } from '../utils/validate';
 import { colors, radius, space } from '../theme';
 import type { RootStackParamList } from '../types';
@@ -27,7 +29,8 @@ interface FieldProps {
   children: ReactNode;
 }
 
-// Label + input + error message in one block
+const GUESTS = [1, 2, 4, 6];
+
 function Field({ label, error, children }: FieldProps) {
   return (
     <View style={{ gap: 6 }}>
@@ -41,32 +44,43 @@ function Field({ label, error, children }: FieldProps) {
 export default function BookingScreen({ route, navigation }: BookingProps) {
   const { cafe } = route.params;
   const { add } = useBookings();
+  const toast = useToast();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [guests, setGuests] = useState('2'); // Đổi sang kiểu string để nhập
+  const [guests, setGuests] = useState(2);
   const [when, setWhen] = useState(new Date(Date.now() + 60 * 60 * 1000));
   const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null);
   const [note, setNote] = useState('');
   const [remind, setRemind] = useState(true);
   const [submitted, setSubmitted] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
+  // ĐÃ THÊM guests VÀO ĐÂY
   const errors = validateBooking({ name, phone, when, guests });
   const shown = submitted ? errors : {};
 
   function onSubmit() {
+    console.log('=== BẤM NÚT ĐẶT BÀN ===');
+    console.log('errors:', errors);
     setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
+    setConfirming(true);
+  }
+
+  function onConfirm() {
+    setConfirming(false);
     add({
       id: String(Date.now()),
       cafe,
       name: name.trim(),
       phone,
-      guests: Number(guests),
+      guests,
       when: when.toISOString(),
       note,
       remind,
     });
+    toast.show(`Đã đặt bàn tại ${cafe.name}`);
     navigation.goBack();
   }
 
@@ -94,16 +108,12 @@ export default function BookingScreen({ route, navigation }: BookingProps) {
           />
         </Field>
 
-        {/* Thử thách: đổi chọn số người bằng chip thành ô nhập */}
-        <Field label="Số người (1-6)" error={shown.guests}>
-          <TextInput
-            style={styles.input}
-            value={guests}
-            onChangeText={setGuests}
-            placeholder="Nhập số người"
-            keyboardType="numeric"
-            maxLength={1}
-          />
+        <Field label="Số người" error={shown.guests}>
+          <View style={styles.row}>
+            {GUESTS.map((g) => (
+              <Chip key={g} label={`${g}`} active={guests === g} onPress={() => setGuests(g)} />
+            ))}
+          </View>
         </Field>
 
         <Field label="Ngày giờ" error={shown.when}>
@@ -148,12 +158,21 @@ export default function BookingScreen({ route, navigation }: BookingProps) {
           <Text style={styles.btnText}>Đặt bàn</Text>
         </Pressable>
       </ScrollView>
+
+      <ConfirmModal
+        visible={confirming}
+        title="Xác nhận đặt bàn?"
+        message={`${cafe.name}\n${when.toLocaleString('vi-VN')} · ${guests} người`}
+        confirmLabel="Đặt bàn"
+        onConfirm={onConfirm}
+        onCancel={() => setConfirming(false)}
+      />
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { padding: space.lg, gap: space.md },
+  form: { padding: space.lg, paddingBottom: 120, gap: space.md },
   title: { fontSize: 24, fontWeight: '700', color: colors.ink },
   label: { fontWeight: '600', color: colors.ink },
   input: { padding: 12, borderRadius: radius.card, backgroundColor: colors.card, fontSize: 16 },
