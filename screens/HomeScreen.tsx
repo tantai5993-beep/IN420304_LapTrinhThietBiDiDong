@@ -3,6 +3,7 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -31,17 +32,16 @@ export default function HomeScreen({ navigation }: HomeProps) {
   const { coords } = useUserLocation();
 
   const [cafes, setCafes] = useState<Cafe[]>([]);
-  const [loading, setLoading] = useState(true); // true until the first page arrives
-  const [progress, setProgress] = useState(0); // 0..1 across all pages
+  const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sheetCafe, setSheetCafe] = useState<CafeWithDistance | null>(null); // cafe whose action sheet is open
+  const [sheetCafe, setSheetCafe] = useState<CafeWithDistance | null>(null);
 
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<SortBy>('rating'); // 'rating' | 'name' | 'near'
+  const [sortBy, setSortBy] = useState<SortBy>('rating');
 
-  // Load page by page so the user sees data (and progress) early
   const load = useCallback(async (isRefresh = false) => {
     try {
       isRefresh ? setRefreshing(true) : setLoading(true);
@@ -71,7 +71,6 @@ export default function HomeScreen({ navigation }: HomeProps) {
     load();
   }, [load]);
 
-  // Add a km field once we know where the user is
   const withDistance = useMemo(
     () => cafes.map((c): CafeWithDistance => ({ ...c, km: coords ? distanceKm(coords, c) : null })),
     [cafes, coords]
@@ -174,6 +173,15 @@ export default function HomeScreen({ navigation }: HomeProps) {
               {
                 label: isFavorite(sheetCafe.id) ? 'Bỏ yêu thích' : 'Thêm vào yêu thích',
                 onPress: () => toggle(sheetCafe.id),
+              },
+              // Thêm hành động Chia sẻ (Thử thách Bài 9)
+              {
+                label: 'Chia sẻ',
+                onPress: () => {
+                  Share.share({
+                    message: `Xem quán ${sheetCafe.name} tại ${sheetCafe.address} - Đánh giá ${sheetCafe.rating}★`,
+                  });
+                },
               },
             ]
           : []
