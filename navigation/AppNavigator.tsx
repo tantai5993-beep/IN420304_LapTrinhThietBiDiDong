@@ -4,8 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from '../screens/HomeScreen';
 import DetailScreen from '../screens/DetailScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
+import MapScreen from '../screens/MapScreen';
 import ProfileScreen from '../screens/ProfileScreen';
-import AboutScreen from '../screens/AboutScreen';
 import type { RootStackParamList, TabParamList } from '../types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -36,6 +36,11 @@ export default function AppNavigator() {
         options={{ title: 'Khám phá', headerShown: false, tabBarIcon: icon('🧭') }}
       />
       <Tab.Screen
+        name="Map"
+        component={MapScreen}
+        options={{ title: 'Bản đồ', headerShown: false, tabBarIcon: icon('📍') }}
+      />
+      <Tab.Screen
         name="Favorites"
         component={FavoritesScreen}
         options={{ title: 'Yêu thích', tabBarIcon: icon('♥') }}
@@ -44,11 +49,6 @@ export default function AppNavigator() {
         name="Profile"
         component={ProfileScreen}
         options={{ title: 'Tôi', tabBarIcon: icon('👤') }}
-      />
-      <Tab.Screen
-        name="About"
-        component={AboutScreen}
-        options={{ title: 'Giới thiệu', tabBarIcon: icon('ℹ️') }}
       />
     </Tab.Navigator>
   );
