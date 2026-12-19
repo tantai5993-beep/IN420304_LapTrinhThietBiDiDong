@@ -6,7 +6,7 @@ interface CafePage {
   totalPages: number;
 }
 
-export const PAGE_SIZE = 4;
+export const PAGE_SIZE = 10;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Pretend the server sends the list in pages of PAGE_SIZE items
