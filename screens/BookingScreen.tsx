@@ -27,8 +27,6 @@ interface FieldProps {
   children: ReactNode;
 }
 
-const GUESTS = [1, 2, 4, 6];
-
 // Label + input + error message in one block
 function Field({ label, error, children }: FieldProps) {
   return (
@@ -46,14 +44,14 @@ export default function BookingScreen({ route, navigation }: BookingProps) {
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [guests, setGuests] = useState(2);
+  const [guests, setGuests] = useState('2'); // Đổi sang kiểu string để nhập
   const [when, setWhen] = useState(new Date(Date.now() + 60 * 60 * 1000));
-  const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null); // null | 'date' | 'time'
+  const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null);
   const [note, setNote] = useState('');
   const [remind, setRemind] = useState(true);
-  const [submitted, setSubmitted] = useState(false); // show errors only after the first try
+  const [submitted, setSubmitted] = useState(false);
 
-  const errors = validateBooking({ name, phone, when });
+  const errors = validateBooking({ name, phone, when, guests });
   const shown = submitted ? errors : {};
 
   function onSubmit() {
@@ -64,7 +62,7 @@ export default function BookingScreen({ route, navigation }: BookingProps) {
       cafe,
       name: name.trim(),
       phone,
-      guests,
+      guests: Number(guests),
       when: when.toISOString(),
       note,
       remind,
@@ -96,12 +94,16 @@ export default function BookingScreen({ route, navigation }: BookingProps) {
           />
         </Field>
 
-        <Field label="Số người">
-          <View style={styles.row}>
-            {GUESTS.map((g) => (
-              <Chip key={g} label={`${g}`} active={guests === g} onPress={() => setGuests(g)} />
-            ))}
-          </View>
+        {/* Thử thách: đổi chọn số người bằng chip thành ô nhập */}
+        <Field label="Số người (1-6)" error={shown.guests}>
+          <TextInput
+            style={styles.input}
+            value={guests}
+            onChangeText={setGuests}
+            placeholder="Nhập số người"
+            keyboardType="numeric"
+            maxLength={1}
+          />
         </Field>
 
         <Field label="Ngày giờ" error={shown.when}>
@@ -118,7 +120,6 @@ export default function BookingScreen({ route, navigation }: BookingProps) {
             value={when}
             mode={pickerMode}
             onChange={(event, picked) => {
-              // Android closes its dialog itself; iOS keeps the picker open until "Xong"
               if (Platform.OS === 'android') setPickerMode(null);
               if (picked) setWhen(picked);
             }}

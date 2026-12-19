@@ -2,16 +2,18 @@ interface BookingForm {
   name: string;
   phone: string;
   when: Date;
+  guests?: string | number;
 }
 
 export interface BookingErrors {
   name?: string;
   phone?: string;
   when?: string;
+  guests?: string;
 }
 
 // Returns an object of error messages; empty object means the form is valid
-export function validateBooking({ name, phone, when }: BookingForm): BookingErrors {
+export function validateBooking({ name, phone, when, guests }: BookingForm): BookingErrors {
   const errors: BookingErrors = {};
 
   if (!name.trim()) errors.name = 'Vui lòng nhập họ tên';
@@ -21,6 +23,12 @@ export function validateBooking({ name, phone, when }: BookingForm): BookingErro
 
   // Allow one minute of slack so "now" still passes
   if (when.getTime() < Date.now() - 60000) errors.when = 'Thời gian phải ở tương lai';
+
+  // Thử thách: số người phải từ 1 đến 6
+  const n = Number(guests);
+  if (!Number.isInteger(n) || n < 1 || n > 6) {
+    errors.guests = 'Số người phải từ 1 đến 6';
+  }
 
   return errors;
 }
